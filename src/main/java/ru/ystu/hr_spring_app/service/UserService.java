@@ -28,7 +28,6 @@ public class UserService {
     }
 
     public User create(User user) {
-        validateRequired(user);
 
         if (userRepository.findByUsername(user.getUsername()).isPresent()) {
             throw new UserValidationException("Username already exists: " + user.getUsername());
@@ -40,17 +39,14 @@ public class UserService {
     }
 
     public User update(Long id, User updatedUser) {
-        if (!userRepository.existsById(id)) {
-            throw new UserNotFoundException(id);
-        }
+        User user = userRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException(id));
 
-        validateRequired(updatedUser);
-
-        if (userRepository.findByUsername(updatedUser.getUsername()).isPresent()) {
+        if (userRepository.findByUsername(updatedUser.getUsername()).isPresent() && !user.getUsername().equals(updatedUser.getUsername())) {
             throw new UserValidationException("Username already exists: " + updatedUser.getUsername());
         }
 
         updatedUser.setPasswordHash(BCrypt.hashpw(updatedUser.getPasswordHash(), BCrypt.gensalt()));
+        updatedUser.setId(id);
 
         return userRepository.save(updatedUser);
     }
@@ -60,12 +56,6 @@ public class UserService {
             throw new UserNotFoundException(id);
         }
         userRepository.deleteById(id);
-    }
-
-    private void validateRequired(User user) {
-        if (user.getUsername().isBlank() || user.getPasswordHash().isBlank() || user.getRole().isBlank()) {
-            throw new UserValidationException("Not all required fields are filled");
-        }
     }
 
 }

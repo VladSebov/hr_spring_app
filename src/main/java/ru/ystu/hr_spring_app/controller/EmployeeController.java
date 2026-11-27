@@ -1,5 +1,6 @@
 package ru.ystu.hr_spring_app.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.ystu.hr_spring_app.entity.Employee;
@@ -31,12 +32,12 @@ public class EmployeeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Employee create(@RequestBody Employee employee) {
+    public Employee create(@Valid @RequestBody Employee employee) {
         return employeeService.create(employee);
     }
 
     @PutMapping("/{id}")
-    public Employee update(@PathVariable Long id, @RequestBody Employee employee) {
+    public Employee update(@PathVariable Long id, @Valid @RequestBody Employee employee) {
         return employeeService.update(id, employee);
     }
 

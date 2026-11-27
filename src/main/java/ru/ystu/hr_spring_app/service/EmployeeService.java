@@ -2,7 +2,6 @@ package ru.ystu.hr_spring_app.service;
 
 import org.springframework.stereotype.Service;
 import ru.ystu.hr_spring_app.entity.Employee;
-import ru.ystu.hr_spring_app.exception.EmployeeIdMismatchException;
 import ru.ystu.hr_spring_app.exception.EmployeeNotFoundException;
 import ru.ystu.hr_spring_app.repository.EmployeeRepository;
 
@@ -26,7 +25,6 @@ public class EmployeeService {
     }
 
     public Employee create(Employee employee) {
-        employee.setId(null);
         return employeeRepository.save(employee);
     }
 
@@ -34,6 +32,7 @@ public class EmployeeService {
         if (!employeeRepository.existsById(id)) {
             throw new EmployeeNotFoundException(id);
         }
+        editedEmployee.setId(id);
         return employeeRepository.save(editedEmployee);
     }
 
