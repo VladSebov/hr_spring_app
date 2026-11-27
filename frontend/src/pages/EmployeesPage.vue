@@ -84,7 +84,7 @@ const columns = [
 const fetchEmployees = async () => {
   loading.value = true
   try {
-    const response = await api.get('/employees/')
+    const response = await api.get('/employees')
     employees.value = response.data
   } catch {
     $q.notify({ color: 'negative', message: 'Ошибка загрузки данных' })
@@ -100,7 +100,7 @@ const openCreateDialog = () => {
 
 const createEmployee = async () => {
   try {
-    await api.post('/employees/', newEmp.value)
+    await api.post('/employees', newEmp.value)
     showCreateDialog.value = false
     $q.notify({ color: 'positive', message: 'Сотрудник добавлен!' })
     fetchEmployees()

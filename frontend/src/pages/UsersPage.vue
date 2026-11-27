@@ -49,7 +49,7 @@ const columns = [
 ]
 
 const loadUsers = async () => {
-  const response = await api.get('/users/')
+  const response = await api.get('/users')
   users.value = response.data
 }
 
@@ -64,7 +64,7 @@ const saveUser = async () => {
   const config = { headers: { Authorization: `Bearer ${token}` } };
 
   if (isEdit.value) await api.put(`/users/${form.value.id}`, form.value, config);
-  else await api.post('/users/', form.value, config);
+  else await api.post('/users', form.value, config);
 
   showDialog.value = false;
   loadUsers();
