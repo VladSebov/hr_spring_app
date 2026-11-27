@@ -27,9 +27,6 @@ public class Employee {
     @NotBlank(message = "lastName is required")
     @Size(max = 50, message = "lastName must be at most 50 characters")
     @Column(name = "last_name", nullable = false, length = 50)
-
-    @NotBlank(message = "lastName is required")
-    @Size(max = 50)
     private String lastName;
 
     @NotBlank(message = "firstName is required")

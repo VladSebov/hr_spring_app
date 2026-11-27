@@ -30,7 +30,7 @@ public class User {
     @NotBlank(message = "password is required")
     @Size(min = 8, message = "Minimum length of password is 8 characters")
     @Column(name = "password_hash", nullable = false)
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @JsonProperty(value = "password", access = JsonProperty.Access.WRITE_ONLY)
     private String passwordHash;
 
     @NotBlank(message = "role is required")
