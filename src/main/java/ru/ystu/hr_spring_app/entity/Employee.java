@@ -16,10 +16,11 @@ import java.util.Date;
 @NoArgsConstructor(access= AccessLevel.PRIVATE, force=true)
 public class Employee {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "user_seq")
-    @SequenceGenerator(name = "user_seq", sequenceName = "user_sequence", allocationSize = 50)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "last_name", nullable = false)
     private String lastName;
+    @Column(name = "first_name", nullable = false)
     private String firstName;
     private String middleName;
     private String position;
