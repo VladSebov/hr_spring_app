@@ -5,6 +5,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -30,11 +31,18 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> handleValidation(MethodArgumentNotValidException ex) {
-        String message = ex.getBindingResult().getFieldErrors().stream()
-                .findFirst()
-                .map(FieldError::getDefaultMessage)
-                .orElse("Validation failed");
-        return Map.of("error", message);
+    public Map<String, Object> handleValidation(MethodArgumentNotValidException ex) {
+        Map<String, String> fields = new HashMap<>();
+        for (FieldError fe : ex.getBindingResult().getFieldErrors()) {
+            String field = fe.getField();
+            if ("passwordHash".equals(field)) {
+                field = "password";
+            }
+            fields.put(field, fe.getDefaultMessage());
+        }
+        return Map.of(
+                "error", "Validation failed",
+                "fields", fields
+        );
     }
 }
