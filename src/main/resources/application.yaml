@@ -26,3 +26,8 @@ logging:
     org.springframework.jdbc.datasource.init: DEBUG
     org.springframework.boot.autoconfigure.sql.init: DEBUG
     org.springframework.boot.context.config: DEBUG
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:YXaTm1hVf3yQM2qgao9ZSZ75qxkuLUDucNyH+mEGY+A=}
+    expiration-ms: 86400000
