@@ -34,9 +34,6 @@ public class EmployeeService {
         if (!employeeRepository.existsById(id)) {
             throw new EmployeeNotFoundException(id);
         }
-        if (!editedEmployee.getId().equals(id)) {
-            throw new EmployeeIdMismatchException(id, editedEmployee.getId());
-        }
         return employeeRepository.save(editedEmployee);
     }
 
