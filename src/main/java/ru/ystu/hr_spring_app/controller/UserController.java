@@ -10,7 +10,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping(path = "/api/users", produces = "application/json")
-@CrossOrigin(origins = "http://localhost:8080")
 public class UserController {
 
     private final UserService userService;

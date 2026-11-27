@@ -12,7 +12,6 @@ import java.util.List;
 @RestController
 @RequestMapping(path="/api/employees",
         produces="application/json")
-@CrossOrigin(origins="localhost:8080")
 public class EmployeeController {
     private final EmployeeService employeeService;
 
