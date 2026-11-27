@@ -21,36 +21,86 @@
       </template>
     </q-table>
 
-    <!-- Диалог создания -->
-    <q-dialog v-model="showCreateDialog">
+    <!-- Единый диалог создания/редактирования -->
+    <q-dialog v-model="showDialog" @hide="resetForm">
       <q-card style="width: 500px">
-        <q-card-section><div class="text-h6">Новый сотрудник</div></q-card-section>
-        <q-card-section class="q-gutter-md">
-          <q-input v-model="newEmp.firstName" label="Имя" outlined dense />
-          <q-input v-model="newEmp.lastName" label="Фамилия" outlined dense />
-          <q-input v-model="newEmp.position" label="Должность" outlined dense />
-          <q-input v-model="newEmp.department" label="Отдел" outlined dense />
+        <q-card-section>
+          <div class="text-h6">
+            {{ isEdit ? 'Редактирование сотрудника' : 'Новый сотрудник' }}
+          </div>
         </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat label="Отмена" v-close-popup />
-          <q-btn color="primary" label="Сохранить" @click="createEmployee" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
 
-    <!-- Диалог редактирования -->
-    <q-dialog v-model="showEditDialog">
-      <q-card style="width: 500px">
-        <q-card-section><div class="text-h6">Редактирование сотрудника</div></q-card-section>
+        <!-- Общая ошибка формы (например, "Validation failed") -->
+        <q-banner
+          v-if="generalError"
+          class="bg-red-1 text-red-9 q-mx-md q-mb-sm"
+          dense
+          rounded
+        >
+          <template #avatar><q-icon name="error" /></template>
+          {{ generalError }}
+        </q-banner>
+
         <q-card-section class="q-gutter-md">
-          <q-input v-model="editEmp.firstName" label="Имя" outlined dense />
-          <q-input v-model="editEmp.lastName" label="Фамилия" outlined dense />
-          <q-input v-model="editEmp.position" label="Должность" outlined dense />
-          <q-input v-model="editEmp.department" label="Отдел" outlined dense />
+          <q-input
+            v-model="form.firstName"
+            label="Имя"
+            outlined
+            dense
+            :error="!!errors.firstName"
+            :error-message="errors.firstName"
+            @update:model-value="clearError('firstName')"
+          />
+
+          <q-input
+            v-model="form.lastName"
+            label="Фамилия"
+            outlined
+            dense
+            :error="!!errors.lastName"
+            :error-message="errors.lastName"
+            @update:model-value="clearError('lastName')"
+          />
+
+          <q-input
+            v-model="form.middleName"
+            label="Отчество"
+            outlined
+            dense
+            :error="!!errors.middleName"
+            :error-message="errors.middleName"
+            @update:model-value="clearError('middleName')"
+          />
+
+          <q-input
+            v-model="form.position"
+            label="Должность"
+            outlined
+            dense
+            :error="!!errors.position"
+            :error-message="errors.position"
+            @update:model-value="clearError('position')"
+          />
+
+          <q-input
+            v-model="form.department"
+            label="Отдел"
+            outlined
+            dense
+            :error="!!errors.department"
+            :error-message="errors.department"
+            @update:model-value="clearError('department')"
+          />
         </q-card-section>
+
         <q-card-actions align="right">
-          <q-btn flat label="Отмена" v-close-popup />
-          <q-btn color="primary" label="Обновить" @click="updateEmployee" />
+          <q-btn flat label="Отмена" v-close-popup :disable="saving" />
+          <q-btn
+            color="primary"
+            :label="isEdit ? 'Обновить' : 'Сохранить'"
+            :loading="saving"
+            @click="saveEmployee"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -58,18 +108,41 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { api } from 'boot/axios'
 import { useQuasar } from 'quasar'
 
 const $q = useQuasar()
+
 const employees = ref([])
 const loading = ref(false)
-const showCreateDialog = ref(false)
-const showEditDialog = ref(false)
+const saving = ref(false)
 
-const newEmp = ref({ firstName: '', lastName: '', position: '', department: '' })
-const editEmp = ref({ id: null, firstName: '', lastName: '', position: '', department: '' })
+const showDialog = ref(false)
+const isEdit = ref(false)
+
+const emptyForm = () => ({
+  firstName: '',
+  lastName: '',
+  middleName: '',
+  position: '',
+  department: ''
+})
+
+const form = ref(emptyForm())
+
+const errors = reactive({})
+const generalError = ref(null)
+
+const clearError = (field) => {
+  if (errors[field]) delete errors[field]
+  if (generalError.value) generalError.value = null
+}
+
+const clearAllErrors = () => {
+  Object.keys(errors).forEach(k => delete errors[k])
+  generalError.value = null
+}
 
 const columns = [
   { name: 'id', label: 'ID', field: 'id', align: 'left', sortable: true },
@@ -86,42 +159,74 @@ const fetchEmployees = async () => {
   try {
     const response = await api.get('/employees')
     employees.value = response.data
-  } catch {
-    $q.notify({ color: 'negative', message: 'Ошибка загрузки данных' })
+  } catch (error) {
+    const msg = error.response?.status === 401
+      ? 'Сессия истекла, войдите заново'
+      : 'Ошибка загрузки данных'
+    $q.notify({ color: 'negative', message: msg, icon: 'error' })
   } finally {
     loading.value = false
   }
 }
 
 const openCreateDialog = () => {
-  newEmp.value = { firstName: '', lastName: '', position: '', department: '' }
-  showCreateDialog.value = true
-}
-
-const createEmployee = async () => {
-  try {
-    await api.post('/employees', newEmp.value)
-    showCreateDialog.value = false
-    $q.notify({ color: 'positive', message: 'Сотрудник добавлен!' })
-    fetchEmployees()
-  } catch {
-    $q.notify({ color: 'negative', message: 'Не удалось добавить сотрудника' })
-  }
+  isEdit.value = false
+  form.value = emptyForm()
+  clearAllErrors()
+  showDialog.value = true
 }
 
 const openEditDialog = (employee) => {
-  editEmp.value = { ...employee } // копируем, чтобы не мутировать оригинал
-  showEditDialog.value = true
+  isEdit.value = true
+  form.value = { ...employee }
+  clearAllErrors()
+  showDialog.value = true
 }
 
-const updateEmployee = async () => {
+const resetForm = () => {
+  form.value = emptyForm()
+  clearAllErrors()
+}
+
+const saveEmployee = async () => {
+  clearAllErrors()
+  saving.value = true
+
   try {
-    await api.put(`/employees/${editEmp.value.id}`, editEmp.value)
-    showEditDialog.value = false
-    $q.notify({ color: 'positive', message: 'Данные обновлены!' })
-    fetchEmployees()
-  } catch {
-    $q.notify({ color: 'negative', message: 'Ошибка обновления' })
+    if (isEdit.value) {
+      await api.put(`/employees/${form.value.id}`, form.value)
+      $q.notify({ color: 'positive', message: 'Данные обновлены!', icon: 'check' })
+    } else {
+      const { id, ...payload } = form.value
+      await api.post('/employees', payload)
+      $q.notify({ color: 'positive', message: 'Сотрудник добавлен!', icon: 'check' })
+    }
+
+    showDialog.value = false
+    await fetchEmployees()
+  } catch (error) {
+    const data = error.response?.data
+
+    if (data?.fields) {
+      Object.assign(errors, data.fields)
+    }
+
+    if (data?.error) {
+      generalError.value = data.error
+      if (!data.fields) {
+        $q.notify({ color: 'negative', message: data.error, icon: 'error' })
+      }
+    } else if (error.response?.status === 401) {
+      generalError.value = 'Сессия истекла, войдите заново'
+    } else if (!error.response) {
+      generalError.value = 'Сервер недоступен'
+    } else {
+      generalError.value = 'Не удалось сохранить сотрудника'
+    }
+
+    console.error('SAVE EMPLOYEE ERROR:', error.response?.status, data)
+  } finally {
+    saving.value = false
   }
 }
 
@@ -134,15 +239,14 @@ const deleteEmployee = async (id) => {
   }).onOk(async () => {
     try {
       await api.delete(`/employees/${id}`)
-      $q.notify({ color: 'positive', message: 'Сотрудник удален' })
-      fetchEmployees()
-    } catch {
-      $q.notify({ color: 'negative', message: 'Ошибка удаления' })
+      $q.notify({ color: 'positive', message: 'Сотрудник удалён', icon: 'check' })
+      await fetchEmployees()
+    } catch (error) {
+      const msg = error.response?.data?.error || 'Ошибка удаления'
+      $q.notify({ color: 'negative', message: msg, icon: 'error' })
     }
   })
 }
 
-onMounted(() => {
-  fetchEmployees()
-})
+onMounted(fetchEmployees)
 </script>

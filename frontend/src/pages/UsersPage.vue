@@ -100,8 +100,8 @@ const isEdit = ref(false)
 const emptyForm = () => ({ username: '', password: '', role: 'USER' })
 const form = ref(emptyForm())
 
-const errors = reactive({})        // { username: "...", password: "...", role: "..." }
-const generalError = ref(null)     // общая ошибка (без fields)
+const errors = reactive({})
+const generalError = ref(null)
 
 const clearError = (field) => {
   if (errors[field]) delete errors[field]
@@ -156,7 +156,7 @@ const saveUser = async () => {
     if (isEdit.value) {
       await api.put(`/users/${form.value.id}`, {
         username: form.value.username,
-        password: form.value.password || null,   // пустой пароль → null (см. примечание ниже)
+        password: form.value.password || null,
         role: form.value.role
       })
       $q.notify({ color: 'positive', message: 'Пользователь обновлён', icon: 'check' })
@@ -178,10 +178,8 @@ const saveUser = async () => {
       Object.assign(errors, data.fields)
     }
 
-    // 2. Общая ошибка — в баннер сверху
     if (data?.error) {
       generalError.value = data.error
-      // notify только если НЕТ полевых ошибок
       if (!data.fields) {
         $q.notify({ color: 'negative', message: data.error, icon: 'error' })
       }
