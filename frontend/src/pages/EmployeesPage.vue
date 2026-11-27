@@ -197,8 +197,13 @@ const saveEmployee = async () => {
       await api.put(`/employees/${form.value.id}`, form.value)
       $q.notify({ color: 'positive', message: 'Данные обновлены!', icon: 'check' })
     } else {
-      const { id, ...payload } = form.value
-      await api.post('/employees', payload)
+        await api.post('/employees', {
+          firstName: form.value.firstName,
+          lastName: form.value.lastName,
+          middleName: form.value.middleName,
+          position: form.value.position,
+          department: form.value.department
+        })
       $q.notify({ color: 'positive', message: 'Сотрудник добавлен!', icon: 'check' })
     }
 
