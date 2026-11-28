@@ -1,9 +1,8 @@
 package ru.ystu.hr_spring_app.service;
 
-import org.springframework.security.crypto.bcrypt.BCrypt;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import ru.ystu.hr_spring_app.entity.User;
-import ru.ystu.hr_spring_app.exception.EmployeeNotFoundException;
 import ru.ystu.hr_spring_app.exception.UserNotFoundException;
 import ru.ystu.hr_spring_app.exception.UserValidationException;
 import ru.ystu.hr_spring_app.repository.UserRepository;
@@ -14,9 +13,11 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<User> findAll() {
@@ -28,24 +29,24 @@ public class UserService {
     }
 
     public User create(User user) {
-
         if (userRepository.findByUsername(user.getUsername()).isPresent()) {
             throw new UserValidationException("Username already exists: " + user.getUsername());
         }
 
-        user.setPasswordHash(BCrypt.hashpw(user.getPasswordHash(), BCrypt.gensalt()));
+        user.setPasswordHash(passwordEncoder.encode(user.getPasswordHash()));
 
         return userRepository.save(user);
     }
 
     public User update(Long id, User updatedUser) {
-        User user = userRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException(id));
+        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
 
-        if (userRepository.findByUsername(updatedUser.getUsername()).isPresent() && !user.getUsername().equals(updatedUser.getUsername())) {
+        if (userRepository.findByUsername(updatedUser.getUsername()).isPresent()
+                && !user.getUsername().equals(updatedUser.getUsername())) {
             throw new UserValidationException("Username already exists: " + updatedUser.getUsername());
         }
 
-        updatedUser.setPasswordHash(BCrypt.hashpw(updatedUser.getPasswordHash(), BCrypt.gensalt()));
+        updatedUser.setPasswordHash(passwordEncoder.encode(updatedUser.getPasswordHash()));
         updatedUser.setId(id);
 
         return userRepository.save(updatedUser);
@@ -57,5 +58,4 @@ public class UserService {
         }
         userRepository.deleteById(id);
     }
-
 }

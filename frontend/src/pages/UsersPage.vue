@@ -54,7 +54,6 @@
             dense
             :error="!!errors.password"
             :error-message="errors.password"
-            :hint="isEdit ? 'Оставьте пустым, чтобы не менять' : ''"
             @update:model-value="clearError('password')"
           />
 

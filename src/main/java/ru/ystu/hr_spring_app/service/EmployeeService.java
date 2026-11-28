@@ -5,6 +5,7 @@ import ru.ystu.hr_spring_app.entity.Employee;
 import ru.ystu.hr_spring_app.exception.EmployeeNotFoundException;
 import ru.ystu.hr_spring_app.repository.EmployeeRepository;
 
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -25,6 +26,7 @@ public class EmployeeService {
     }
 
     public Employee create(Employee employee) {
+        employee.setHireDate(new Date());
         return employeeRepository.save(employee);
     }
 

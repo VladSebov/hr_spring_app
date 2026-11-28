@@ -148,6 +148,7 @@ const columns = [
   { name: 'id', label: 'ID', field: 'id', align: 'left', sortable: true },
   { name: 'lastName', label: 'Фамилия', field: 'lastName', align: 'left', sortable: true },
   { name: 'firstName', label: 'Имя', field: 'firstName', align: 'left' },
+  { name: 'middleName', label: 'Отчество', field: 'middleName', align: 'left' },
   { name: 'position', label: 'Должность', field: 'position', align: 'left' },
   { name: 'department', label: 'Отдел', field: 'department', align: 'left' },
   { name: 'hireDate', label: 'Дата найма', field: 'hireDate', align: 'left' },

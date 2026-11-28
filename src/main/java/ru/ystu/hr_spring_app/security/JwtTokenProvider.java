@@ -30,9 +30,9 @@ public class JwtTokenProvider {
 
         return Jwts.builder()
                 .subject(userDetails.getUsername())
-                .claim("role", userDetails.getAuthorities().stream()
-                        .findFirst()
-                        .map(GrantedAuthority::getAuthority))
+                .claim("roles", userDetails.getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .collect(Collectors.toList()))
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(key)
