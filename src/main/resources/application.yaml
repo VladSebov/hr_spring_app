@@ -1,12 +1,11 @@
 spring:
   config:
-    import: optional:file:.env[.properties]
+    import: file:.env[.properties]
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/${DB_NAME:hr_database}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:postgres}
-    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
 
   sql:
     init:
@@ -14,8 +13,6 @@ spring:
 
   jpa:
     defer-datasource-initialization: true
-    hibernate:
-      ddl-auto: none
     show-sql: true
     properties:
       hibernate:
@@ -29,5 +26,5 @@ logging:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:YXaTm1hVf3yQM2qgao9ZSZ75qxkuLUDucNyH+mEGY+A=}
+    secret: ${JWT_SECRET}
     expiration-ms: 86400000

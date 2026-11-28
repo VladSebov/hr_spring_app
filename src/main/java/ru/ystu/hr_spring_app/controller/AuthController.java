@@ -40,7 +40,7 @@ public class AuthController {
                 .findFirst()
                 .map(GrantedAuthority::getAuthority)
                 .orElse("ROLE_USER")
-                .replace("ROLE_", ""); // Убираем префикс, если он есть
+                .replace("ROLE_", "");
 
         return ResponseEntity.ok(new AuthResponse(token, role));
     }
